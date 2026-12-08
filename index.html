@@ -1,1 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our First Meet: May 16, 2025</title>
+<meta name="claude:search" content="A cute choose-your-adventure visual novel retelling a couple's first meeting after years of waiting, from a bus terminal reunion to a MOA staycation. The player makes playful choices, collects hearts, and unlocks a sweet ending message. Pastel pink, romantic and funny.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff1f5;--card:#ffffff;--text:#3b1f2b;--muted:#8a5a6b;--accent:#e8486f;--accent2:#ffd3df;--line:#f3c2d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1217;--card:#2a1a22;--text:#fbe6ee;--muted:#d6a3b6;--accent:#ff6f93;--accent2:#4a2433;--line:#5a2f40;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1217;--card:#2a1a22;--text:#fbe6ee;--muted:#d6a3b6;--accent:#ff6f93;--accent2:#4a2433;--line:#5a2f40;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Trebuchet MS",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+.wrap{width:100%;max-width:560px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px;color:var(--muted)}
+.hearts{font-size:18px;letter-spacing:1px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.emoji{font-size:56px;text-align:center;margin-bottom:6px}
+h1{margin:0 0 8px;text-align:center;font-size:26px;color:var(--accent)}
+p{line-height:1.55;font-size:17px;margin:10px 0}
+.sub{text-align:center;color:var(--muted)}
+input{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:17px;margin:6px 0 12px}
+button{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 15px;border-radius:14px;border:2px solid var(--accent);background:var(--accent2);color:var(--text);font-size:16px;font-family:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:var(--accent);color:#fff;outline:none}
+button.main{text-align:center;background:var(--accent);color:#fff;font-weight:bold}
+.pop{animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.gain{text-align:center;color:var(--accent);font-weight:bold;min-height:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span id="chap"></span><span class="hearts" id="hearts"></span></div>
+  <div class="card pop" id="card"></div>
+</div>
+<script>
+// ====== EDIT ME: personalise these! ======
+var HIM = "Ishem";   // your name or nickname
+var FINAL_MESSAGE = "Five years of waiting, one tight hug at the terminal, and now we get to go home to each other every day. Thank you for being my dream come true. I love you.";
+// =========================================
 
+var N = "Babe", hearts = 0, MAX = 10;
+var S = {
+ start:{e:"🚌",c:"Chapter 1 · May 16, 2025",t:"After five years of messages, calls and “someday,” today is finally the day. You’re on your way to the Victory Liner terminal, and your heart is doing somersaults. Meanwhile, {H} has been there for an HOUR, because she was too excited to be late. How are you feeling on the bus?",
+  o:[["Nervous. What if I forget how to talk?","term",1],["Kilig overload. I can’t stop smiling at the window.","term",1],["Rehearsing my first sentence 47 times","term",0]]},
+ term:{e:"⏰",c:"Chapter 1 · The Terminal",t:"You arrive at the terminal. Somewhere in the crowd, {H} has already spotted you. But you haven’t spotted her, because she’s hiding like a shy ninja. She is too kilig to move.",
+  o:[["Look around slowly, scanning every face","scan",1],["Stand still and trust that she’ll appear","scan",1],["Check your phone: “Where are you??”","scan",0]]},
+ scan:{e:"🙈",c:"Chapter 1 · The Terminal",t:"You turn around, and then, finally, your eyes meet. Time stops. The people around you disappear. Even the bus engines seem to go quiet.",
+  o:[["Walk towards her, no more waiting","hug",1],["Freeze for a second, then smile","hug",1],["Run. Obviously run.","hug",1]]},
+ hug:{e:"🤗",c:"Chapter 1 · The Hug",t:"You reach her, and you hug her tight. The kind of hug that says “I’m real, you’re real, and we finally made it.” {H} forgets every word she rehearsed.",
+  o:[["Whisper “I missed you”","moa",2],["Say “You’re shorter in real life.” (joke!)","moa",1],["Stay quiet and hug even tighter","moa",2]]},
+ moa:{e:"🏙️",c:"Chapter 2 · MOA",t:"Next stop: MOA, the exact place you both dreamed of meeting in. For years it was only an idea. Now you’re actually walking towards your staycation, together. Pinch yourself.",
+  o:[["Take a picture. This moment is history.","room",1],["Hold her hand for the first time","room",2],["Squeal quietly so she doesn’t hear","room",0]]},
+ room:{e:"🛎️",c:"Chapter 2 · The Staycation",t:"You check in. The room is cozy. You go to shower, and {H} lies down on the bed, staring at the ceiling and thinking, “Is this really happening?” When you come out, she pretends to be totally relaxed.",
+  o:[["Catch her smiling at the ceiling and tease her","plan",1],["Flop beside her on the bed","plan",1],["Fix your hair and act mysterious","plan",0]]},
+ plan:{e:"🛍️",c:"Chapter 3 · Dinner",t:"Time for a plan: head out to the mall for dinner. After a long debate about where to eat (the debate lasted 12 seconds), you both choose Chowking. Classic. Perfect. Affordable love.",
+  o:[["Order her favorite and yours too","chow",1],["Share one order of halo-halo","chow",1],["Order too much, then regret it","chow",0]]},
+ chow:{e:"🥢",c:"Chapter 3 · Dinner",t:"Dinner is full of laughing and “wait, is this real?” glances. After eating, you decide to grocery for snacks and food for the room. The cart fills up fast.",
+  o:[["Chips, drinks and sweets. No vegetables allowed.","groc",1],["Sensible groceries. For about two minutes.","groc",0],["Let her choose, and secretly judge her choices","groc",1]]},
+ groc:{e:"🛒",c:"Chapter 3 · Grocery",t:"The cart is heavy. The mall is huge. You look at {H} and say the most honest sentence of the night: “I’m lazy to walk around MOA anymore.” She grins, because she was thinking exactly the same.",
+  o:[["Go back to the room and rest","back",1],["Ten more minutes of window shopping (a lie)","back",0]]},
+ back:{e:"🌙",c:"Chapter 4 · Back to the Room",t:"You’re back in the staycation, with snacks everywhere and nowhere else to be. The lights are low. You curl up beside her, and the cuddling begins. It is quiet, warm and a little shy.",
+  o:[["Rest your head on her shoulder","kiss",2],["Steal the blanket, as is tradition","kiss",1],["Look at her and say nothing","kiss",2]]},
+ kiss:{e:"💋",c:"Chapter 4 · The Moment",t:"After years of dreaming, there was no more distance left between you. Your first kiss. And somewhere after that, the night became only yours, and no one else’s. Some stories are best kept private. 🤍",
+  o:[["Close the curtains and fast forward to today","home",2]]},
+ home:{e:"🏡",c:"Epilogue · Today",t:"Fast forward to now. {H} doesn’t have to hide at a terminal or wait an hour anymore, because the two of you finally live together. Same snacks, same blanket stealing, but no more goodbyes at the end of the night. You went from waiting five years to meet, to coming home to each other every day.",
+  o:[["Fight over the blanket, as always","end",2],["Cook together (and burn something, naturally)","end",2],["Just hold hands. You’re finally home.","end",2]]},
+ end:{e:"💌",c:"The End"}
+};
+
+function $(id){return document.getElementById(id)}
+function fill(s){return s.replace(/\{N\}/g,N).replace(/\{H\}/g,HIM)}
+function showHearts(){var h="";for(var i=0;i<MAX;i++)h+=i<hearts?"❤️":"🤍";$("hearts").textContent=h}
+function render(html){var c=$("card");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");c.innerHTML=html}
+
+function title(){
+  $("chap").textContent="";$("hearts").textContent="";
+  render('<div class="emoji">🚌💕🏙️</div><h1>Our First Meet</h1><p class="sub">May 16, 2025. The day a five-year wait finally ended. Make your choices and relive the best day.</p><p style="text-align:center">What’s your name, star of the story?</p><input id="nm" maxlength="20" placeholder="Your name" autocomplete="off"><button class="main" id="go">Start the story ✨</button>');
+  $("go").onclick=function(){var v=$("nm").value.trim();N=v||"Babe";hearts=0;go("start",0)};
+  $("nm").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
+}
+
+function go(id,gain){
+  hearts=Math.min(MAX,hearts+gain);showHearts();
+  var s=S[id];
+  if(id==="end")return ending();
+  $("chap").textContent=s.c;
+  var h='<div class="gain">'+(gain?"+"+gain+" ❤️":"")+'</div><div class="emoji">'+s.e+'</div><p>'+fill(s.t)+'</p>';
+  s.o.forEach(function(o,i){h+='<button data-i="'+i+'">'+fill(o[0])+'</button>'});
+  render(h);
+  document.querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){var o=s.o[+b.dataset.i];go(o[1],o[2])}});
+}
+
+function ending(){
+  var rank,tx;
+  if(hearts>=8){rank="Soulmates Unlocked 👑";tx="Every choice led to the same place: right beside each other. The dream came true exactly the way you hoped."}
+  else if(hearts>=5){rank="Kilig Couple 💘";tx="A little shy, a little silly, and completely in love. That’s exactly how it was."}
+  else{rank="Shy Chaos Duo 🦝";tx="Different choices, same ending: two people who waited five years to hug each other."}
+  $("chap").textContent="The End";
+  render('<div class="emoji">💌</div><h1>'+rank+'</h1><p class="sub">'+hearts+' of '+MAX+' hearts collected</p><p>'+tx+'</p><p style="border-top:2px dashed var(--line);padding-top:14px;text-align:center"><b>A message from '+HIM+' 💕:</b><br>“'+FINAL_MESSAGE+'”</p><button class="main" id="again">Relive it again 🔁</button>');
+  $("again").onclick=title;
+}
+title();
+</script>
+</body>
+</html>
